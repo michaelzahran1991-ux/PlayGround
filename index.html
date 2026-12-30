@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111715">
+  <title>TERRA — Living World Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Terra home"><span class="brand-mark">T</span><span class="brand-copy"><b>TERRA</b><small>LIVING WORLD SIMULATOR</small></span></a>
+      <div class="world-title"><span class="live-pip"></span><span id="worldName">GAIA-01</span><span class="title-divider">/</span><span id="headerEra">EARLY AGRARIAN</span></div>
+      <div class="header-right"><div class="date-block"><span class="mini-label">WORLD DATE</span><b id="headerDate">JAN 2046</b></div><button class="icon-button" id="saveButton" title="Save world" aria-label="Save world">↧</button><button class="avatar-button" title="World settings">⌘</button></div>
+    </header>
+
+    <main class="main-layout">
+      <section class="world-column">
+        <div class="map-toolbar"><div class="map-heading"><span class="eyebrow">PLANETARY OVERVIEW</span><h1>The living Earth<span class="map-coord" id="mapCoordinate">— 00°N, 00°E</span></h1></div><div class="toolbar-actions"><button class="tool-button" id="centerButton"><span>◎</span> Center world</button><button class="tool-button" id="layerButton"><span>◉</span> <span id="layerLabel">Biomes</span><i class="chevron">⌄</i></button></div></div>
+        <div class="map-frame" id="mapFrame">
+          <canvas id="worldMap" aria-label="Interactive map of the living Earth"></canvas>
+          <div class="map-top-left"><span class="map-pill"><i></i> WORLD SIMULATION ACTIVE</span><span class="map-pill subtle" id="populationPill">POPULATION 8.2B</span></div>
+          <div class="map-top-right"><button class="zoom-button" id="zoomIn" aria-label="Zoom in">+</button><button class="zoom-button" id="zoomOut" aria-label="Zoom out">−</button><span class="zoom-readout" id="zoomReadout">100%</span></div>
+          <div class="map-bottom-left"><div class="legend"><span><i class="legend-dot player-dot"></i>Players</span><span><i class="legend-dot settlement-dot"></i>Settlements</span><span><i class="legend-dot life-dot"></i>Wild life</span></div></div>
+          <div class="map-bottom-right"><span class="map-scale"><i></i> 2,000 km</span></div>
+          <div class="map-hint" id="mapHint">Select a player, then click anywhere to travel</div>
+        </div>
+        <div class="bottom-dock">
+          <div class="world-status"><span class="status-icon">✳</span><div><b id="worldPulse">A world in motion</b><small id="worldPulseSub">Ecosystems are shifting across 6 continents</small></div></div>
+          <div class="time-control"><button class="play-button" id="playButton" aria-label="Pause simulation">Ⅱ</button><div class="speed-options"><button class="speed active" data-speed="1">1×</button><button class="speed" data-speed="3">3×</button><button class="speed" data-speed="8">8×</button></div><span class="time-divider"></span><span class="time-label">TIME FLOW</span></div>
+          <div class="world-clock"><span class="clock-dot"></span><span id="clockState">RUNNING</span></div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="panel-tabs"><button class="tab active" data-panel="life">LIFE</button><button class="tab" data-panel="world">WORLD</button><button class="tab" data-panel="journal">JOURNAL <span class="notification-count" id="journalCount">3</span></button></div>
+        <div class="panel-content" id="lifePanel">
+          <div class="section-title-row"><div><span class="eyebrow">YOUR PRESENCE</span><h2>Inhabitants <span class="count-badge" id="playerCount">1 / 4</span></h2></div><button class="add-player" id="addPlayer" title="Add player">＋</button></div>
+          <div class="player-list" id="playerList"></div>
+          <div class="section-rule"></div>
+          <div class="selected-profile" id="profilePanel"></div>
+          <div class="section-rule"></div>
+          <div class="action-heading"><span class="eyebrow">SHAPE YOUR STORY</span><span class="small-note">Actions affect the world</span></div>
+          <div class="action-grid">
+            <button class="action-card" data-action="adapt"><span class="action-icon adapt-icon">◈</span><b>Adapt</b><small>Guide a mutation</small></button>
+            <button class="action-card" data-action="cultivate"><span class="action-icon cultivate-icon">♧</span><b>Cultivate</b><small>Restore an ecosystem</small></button>
+            <button class="action-card" data-action="settle"><span class="action-icon settle-icon">⌂</span><b>Found settlement</b><small>Build a new home</small></button>
+            <button class="action-card" data-action="observe"><span class="action-icon observe-icon">⌕</span><b>Observe</b><small>Discover local life</small></button>
+          </div>
+          <div class="panel-callout"><span class="callout-star">✳</span><p><b>Life doesn't wait for you.</b><br>Every species evolves, migrates, and shapes its surroundings—even while you're away.</p><button id="calloutInfo" aria-label="Learn more">↗</button></div>
+        </div>
+        <div class="panel-content hidden" id="worldPanel">
+          <div class="section-title-row"><div><span class="eyebrow">PLANETARY SYSTEMS</span><h2>World health</h2></div><span class="health-indicator">● STABLE</span></div>
+          <div class="health-list" id="healthList"></div>
+          <div class="section-rule"></div><div class="section-title-row compact"><div><span class="eyebrow">BIODIVERSITY</span><h2>Species ledger</h2></div></div>
+          <div class="species-list" id="speciesList"></div>
+          <div class="climate-note"><span>◒</span><p><b>Climate watch</b><br>Seasonal shifts are within expected bounds. Long-term trends are updated each year.</p></div>
+        </div>
+        <div class="panel-content hidden" id="journalPanel">
+          <div class="section-title-row"><div><span class="eyebrow">RECORDED HISTORY</span><h2>World journal</h2></div><button class="text-button" id="clearJournal">CLEAR</button></div>
+          <div class="journal-list" id="journalList"></div>
+          <div class="journal-footer">A living record of Gaia-01</div>
+        </div>
+        <footer class="panel-footer"><span>TERра SIMULATION ENGINE <b>v0.9.4</b></span><span id="saveStatus">AUTOSAVE ON</span></footer>
+      </aside>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal"><button class="modal-close" id="modalClose">×</button><span class="eyebrow">A WORLD THAT NEVER STANDS STILL</span><h2>Welcome to Gaia-01</h2><p>You are one small life in a living Earth. Wander, adapt, or help a civilization take root—but the world keeps changing whether you watch or not.</p><div class="modal-facts"><div><b>01</b><span>Time moves in months. Species adapt over generations.</span></div><div><b>02</b><span>When your life ends, you'll be reborn at age 18.</span></div><div><b>03</b><span>Invite up to 3 more local players into the same world.</span></div></div><button class="primary-button" id="modalDone">LET THE WORLD BEGIN <span>→</span></button></div></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
