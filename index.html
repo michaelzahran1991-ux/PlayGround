@@ -3,124 +3,199 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>EVOLVE // Natural Selection Lab</title>
-  <style>
-    :root { --ink:#172234; --cream:#f4f1e8; --green:#5caa7a; --lime:#b4cf70; --orange:#ef9b5a; --paper:#fbfaf5; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; overflow:hidden; font-family:"Trebuchet MS",Arial,sans-serif; color:var(--ink); background:var(--cream); }
-    button { font:inherit; }
-    .shell { height:100dvh; display:grid; grid-template-rows:66px 1fr 34px; }
-    header { display:flex; align-items:center; gap:18px; padding:0 22px; border-bottom:1px solid #d7d3c5; background:rgba(251,250,245,.92); z-index:5; }
-    .brand { display:flex; align-items:center; gap:10px; letter-spacing:.12em; font-weight:900; font-size:20px; }
-    .brand-mark { width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;position:relative; }
-    .brand-mark:before,.brand-mark:after { content:"";position:absolute; background:var(--ink); }
-    .brand-mark:before { width:9px;height:9px;border-radius:50%;left:9px;top:9px; }
-    .brand-mark:after { width:2px;height:24px;left:13px;top:2px;transform:rotate(45deg); }
-    .topstats { margin-left:auto; display:flex; gap:8px; }
-    .stat { min-width:92px; border-left:1px solid #dedacf; padding-left:10px; }
-    .stat span { display:block; font-size:9px; text-transform:uppercase; letter-spacing:.16em; color:#788079; }
-    .stat strong { font-size:16px; }
-    .iconbtn { width:38px;height:38px;border:1px solid #d5d1c3;border-radius:50%;background:white;cursor:pointer;color:var(--ink); }
-    main { min-height:0; display:grid; grid-template-columns:230px minmax(0,1fr) 250px; }
-    aside { background:rgba(251,250,245,.72); border-right:1px solid #d7d3c5; padding:18px 16px; overflow:auto; }
-    aside.right { border-right:0;border-left:1px solid #d7d3c5; }
-    .panel-title { font-size:10px; font-weight:900; letter-spacing:.18em; text-transform:uppercase; margin:4px 0 14px; }
-    .trait { border:1px solid #d9d5c8; background:#fffefa; border-radius:8px; padding:10px; margin-bottom:8px; }
-    .trait-head { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; }
-    .trait-head em { font-style:normal; color:#84906f; }
-    .bars { display:flex; gap:3px; margin:9px 0 3px; }
-    .bar { height:5px; flex:1; background:#dedfd5; border-radius:5px; }
-    .bar.on { background:var(--green); }
-    .trait-desc { color:#8a8d83; font-size:10px; line-height:1.35; }
-    #world { position:relative; min-width:0; overflow:hidden; background:#e8eddf; cursor:crosshair; }
-    canvas { width:100%; height:100%; display:block; }
-    .weather { position:absolute; top:14px; left:16px; display:flex; gap:7px; }
-    .pill { padding:7px 10px;border-radius:20px;background:rgba(251,250,245,.86);border:1px solid rgba(95,105,86,.16);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 4px 14px rgba(61,70,53,.07); }
-    .species-list { display:grid; gap:8px; }
-    .species { display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:8px; border:1px solid #ddd8ca; border-radius:8px; padding:8px; background:#fffefa; cursor:pointer; }
-    .species.selected { border-color:#78a77f; box-shadow:inset 3px 0 #78a77f; }
-    .avatar { width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#dfe9d4; }
-    .species b { display:block;font-size:11px; }
-    .species small { font-size:9px;color:#92978d; }
-    .count { font-size:12px;font-weight:900; }
-    .action { width:100%; height:42px; margin-top:12px; border:0;border-radius:7px;background:var(--ink);color:white;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer; }
-    .action:hover { background:#2a3a51; }
-    .action.pause { background:#e8eadf;color:var(--ink); }
-    .controls { display:grid; grid-template-columns:1fr 1fr; gap:7px;margin-top:8px; }
-    .controls button { height:36px;border:1px solid #d7d3c5;border-radius:7px;background:white;color:var(--ink);font-size:10px;font-weight:900;cursor:pointer; }
-    footer { display:flex; align-items:center; justify-content:space-between; padding:0 22px; border-top:1px solid #d7d3c5;background:var(--paper);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#888d82; }
-    .timeline { flex:1; max-width:330px;height:3px;margin:0 14px;background:#dedfd6;border-radius:3px;overflow:hidden; }
-    .timeline i { display:block;height:100%;width:12%;background:var(--green); }
-    .toast { position:absolute; left:50%; bottom:18px; transform:translateX(-50%) translateY(20px); opacity:0; background:var(--ink); color:white; padding:9px 14px;border-radius:20px;font-size:11px;transition:.25s;pointer-events:none; }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-    @media(max-width:900px){ main{grid-template-columns:180px minmax(0,1fr) 205px}.stat{min-width:70px} }
-    @media(max-width:680px){ body{overflow:auto}.shell{height:100dvh;grid-template-rows:56px 1fr 28px}header{padding:0 10px}.brand{font-size:14px}.brand-mark{width:26px;height:26px}.topstats .stat:nth-child(1){display:none}.stat{min-width:55px}.stat strong{font-size:13px}main{grid-template-columns:1fr 118px}.left{display:none}aside.right{padding:10px 7px}.weather{top:8px;left:8px}.weather .pill:last-child{display:none}.species{grid-template-columns:28px 1fr;padding:5px}.avatar{width:28px;height:28px}.controls{grid-template-columns:1fr}.action{font-size:9px}.panel-title{font-size:8px}.species small{display:none} }
-  </style>
+  <meta name="theme-color" content="#06181f" />
+  <title>TERRA — A Living Earth</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23071d25'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%237edbb5' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='16' ry='5' fill='none' stroke='%23f2c36f' stroke-width='1.5' transform='rotate(-24 20 20)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div class="shell">
-  <header>
-    <div class="brand"><div class="brand-mark"></div> EVOLVE</div>
-    <div class="topstats">
-      <div class="stat"><span>Generation</span><strong id="generation">12</strong></div>
-      <div class="stat"><span>Population</span><strong id="population">284</strong></div>
-      <div class="stat"><span>Eco health</span><strong id="health">76%</strong></div>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M7 20h26M20 6.5c5 4 5 23 0 27M20 6.5c-5 4-5 23 0 27" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"/>
+          <ellipse cx="20" cy="20" rx="18" ry="6.5" fill="none" stroke="#f2c36f" stroke-width="1.2" transform="rotate(-24 20 20)"/>
+          <circle cx="35" cy="12.5" r="2.1" fill="#f2c36f"/>
+        </svg>
+        <div class="brand-copy">
+          <strong>TERRA</strong>
+          <span>THE LIVING EARTH</span>
+        </div>
+      </div>
+
+      <div class="era-chip" id="eraChip">
+        <span class="era-dot"></span>
+        <div>
+          <small id="eraKicker">PALEOZOIC · DEVONIAN</small>
+          <strong id="eraTitle">Age of Fishes</strong>
+        </div>
+        <em id="eraTime">380 Ma</em>
+      </div>
+
+      <div class="topstats">
+        <div class="tstat"><span>Species</span><strong id="statSpecies">7</strong></div>
+        <div class="tstat"><span>Population</span><strong id="statPop">246</strong></div>
+        <div class="tstat temp"><span>Global temp</span><strong id="statTemp">14.4°C</strong></div>
+        <button class="icon-btn" id="resetBtn" aria-label="Reset world" title="Reset world">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.2 4.6v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="guideBtn" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div id="mapWrap">
+        <canvas id="world" aria-label="Animated map of Earth with evolving ecosystems"></canvas>
+        <div class="map-vignette" aria-hidden="true"></div>
+        <div id="epochBanner" class="epoch-banner" aria-live="polite">
+          <small id="bannerKicker"></small>
+          <strong id="bannerTitle"></strong>
+          <span id="bannerSub"></span>
+        </div>
+        <div id="biomeTip" class="biome-tip" aria-hidden="true"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="map-hint" id="mapHint">Hover or tap life to inspect · Select an organism to follow its species</div>
+        <div id="flash" class="flash" aria-hidden="true"></div>
+      </div>
+
+      <aside class="panel panel-left" aria-label="Planet vitals and interventions">
+        <div class="panel-scroll">
+          <div class="kicker-row"><span class="kicker">PLANET VITALS</span><span class="live-tag"><i></i>LIVE</span></div>
+          <div class="temp-card">
+            <div class="temp-top">
+              <div>
+                <strong id="vitalTemp">14.4°C</strong>
+                <span class="temp-sub">mean surface temperature</span>
+              </div>
+              <span class="delta-badge" id="vitalDelta">BASELINE</span>
+            </div>
+            <div class="temp-track"><i id="vitalTempMarker"></i></div>
+            <div class="temp-scale"><span>−10°</span><span>10°</span><span>20°</span><span>32°</span></div>
+          </div>
+
+          <div class="vitals">
+            <div class="vital">
+              <div class="vital-head"><span>Ice cover</span><b id="vitalIce">0%</b></div>
+              <div class="meter"><i id="barIce"></i></div>
+            </div>
+            <div class="vital">
+              <div class="vital-head"><span>Living biomass</span><b id="vitalBio">0%</b></div>
+              <div class="meter mint"><i id="barBio"></i></div>
+            </div>
+            <div class="vital">
+              <div class="vital-head"><span>Oxygenation</span><b id="vitalO2">0%</b></div>
+              <div class="meter gold"><i id="barO2"></i></div>
+            </div>
+          </div>
+
+          <div class="rule"></div>
+          <div class="section-head"><span class="kicker">CLIMATE</span><b id="climateLabel">Balanced world</b></div>
+          <label class="sr-only" for="climateSlider">Solar balance</label>
+          <input id="climateSlider" class="range" type="range" min="-6" max="8" value="0" step="1" />
+          <div class="range-labels"><span>ICE AGE −6°</span><span>HOTHOUSE +8°</span></div>
+
+          <div class="rule"></div>
+          <div class="section-head"><span class="kicker">INTERVENTIONS</span><span class="small-note">shape evolution</span></div>
+          <div class="tools">
+            <button class="tool" id="seedBtn" title="Introduce a brand-new founder species">
+              <span class="tool-icon sprout" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7ZM12 10C12 6.5 9.5 4 5 4c0 3.5 2.5 6 7 6Z"/></svg></span>
+              <span class="tool-copy"><b>Spark new life</b><small>Seed a founder species</small></span>
+              <em class="cool" id="seedCool"></em>
+            </button>
+            <button class="tool" id="mutateBtn" title="Temporarily raise the mutation rate">
+              <span class="tool-icon rad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></svg></span>
+              <span class="tool-copy"><b>Mutation surge</b><small>Accelerate evolution</small></span>
+              <em class="cool" id="mutateCool"></em>
+            </button>
+            <button class="tool danger" id="meteorBtn" title="Trigger a mass extinction and test who survives">
+              <span class="tool-icon rock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 3.5c2 2.5 5 4 5 4M13 6l-8 8M3.5 20.5l3-1.2 1 1 2.3-4.2M9.5 20c1.5 0 2.8-1.2 2.8-2.8s-1.2-2.8-2.8-2.8-2.8 1.2-2.8 2.8S8 20 9.5 20Z"/></svg></span>
+              <span class="tool-copy"><b>Meteor impact</b><small>Test life through catastrophe</small></span>
+              <em class="cool" id="meteorCool"></em>
+            </button>
+          </div>
+
+          <div class="rule"></div>
+          <div class="section-head"><span class="kicker">CHRONICLE</span><span class="small-note" id="logCount">FIELD NOTES</span></div>
+          <div id="log" class="log"></div>
+        </div>
+      </aside>
+
+      <aside class="panel panel-right" aria-label="Field guide of living species">
+        <div class="panel-scroll">
+          <div class="kicker-row">
+            <span class="kicker">FIELD GUIDE</span>
+            <span class="live-tag"><i></i><span id="aliveCount">7</span> ALIVE</span>
+          </div>
+          <p class="panel-lead">Every organism inherits its traits — and mutates. Watch selection reshape life in real time.</p>
+          <div id="speciesList" class="species-list"></div>
+          <div class="fossil-box">
+            <div class="fossil-head"><span>FOSSIL RECORD</span><b id="extinctCount">0 lineages lost</b></div>
+            <p id="extinctNames">No extinctions yet. The world is still young.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="timeline-bar">
+      <div class="play-controls">
+        <button class="icon-btn play" id="pauseBtn" aria-label="Pause simulation" title="Pause / resume (Space)">
+          <svg class="ico-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7Z"/></svg>
+        </button>
+        <div class="speed-group" role="group" aria-label="Simulation speed">
+          <button data-speed="1" class="on">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="4">4×</button>
+        </div>
+      </div>
+      <div class="timeline-main">
+        <div class="timeline-top">
+          <span class="kicker">DEEP TIME</span>
+          <span id="timeCaption">380 million years ago</span>
+        </div>
+        <div class="timeline-track" id="timelineTrack">
+          <div class="era-seg paleo" style="width:47.83%"></div>
+          <div class="era-seg meso" style="width:31.03%"></div>
+          <div class="era-seg ceno" style="width:11%"></div>
+          <div class="era-seg future" style="width:10.14%"></div>
+          <i class="era-tick" style="left:47.83%"></i>
+          <i class="era-tick" style="left:78.86%"></i>
+          <i class="era-tick" style="left:89.86%"></i>
+          <i class="playhead" id="playhead" style="left:26.7%"><span></span></i>
+        </div>
+        <div class="timeline-labels">
+          <span style="width:47.83%">PALEOZOIC</span>
+          <span style="width:31.03%">MESOZOIC</span>
+          <span style="width:11%">CENOZOIC</span>
+          <span style="width:10.14%">FUTURE</span>
+        </div>
+      </div>
+      <div class="timeline-meta">
+        <span class="kicker">SIMULATION</span>
+        <span id="simMeta">Gen 1 · 0.0 Myr elapsed</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="guideModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <button class="modal-close" id="guideClose" aria-label="Close guide">×</button>
+      <span class="kicker">FIELD MANUAL · 01</span>
+      <h2 id="guideTitle">How a living Earth evolves</h2>
+      <p class="modal-lead">Nothing here is scripted. Each glowing creature is an individual with a genome, an appetite, and a limited life.</p>
+      <div class="guide-grid">
+        <div><b>1 · Eat &amp; survive</b><span>Graze on plants, filter plankton, or hunt other animals. The right traits win in the right biome.</span></div>
+        <div><b>2 · Inherit &amp; mutate</b><span>Well-fed adults reproduce. Offspring inherit their parents’ speed, size, diet, senses and climate tolerance — with small random mutations.</span></div>
+        <div><b>3 · Diverge</b><span>When a lineage drifts far enough from its ancestors, a new species branches off and earns a place in the field guide.</span></div>
+        <div><b>4 · Shape the world</b><span>Shift the climate, spark new life, accelerate mutation, or drop a meteor. Mass extinctions open new niches.</span></div>
+      </div>
+      <div class="modal-keys"><span><kbd>Space</kbd> pause</span><span><kbd>1</kbd><kbd>2</kbd><kbd>4</kbd> speed</span><span>Click an organism to track its species</span></div>
+      <button class="primary-btn" id="guideStart">Begin observing</button>
     </div>
-    <button class="iconbtn" id="soundBtn" title="Toggle sound">♪</button>
-  </header>
-  <main>
-    <aside class="left">
-      <div class="panel-title">Evolving traits</div>
-      <div class="trait"><div class="trait-head"><span>Speed</span><em id="speedVal">+18%</em></div><div class="bars" data-bars="4"><i class="bar on"></i><i class="bar on"></i><i class="bar on"></i><i class="bar on"></i><i class="bar"></i></div><div class="trait-desc">Movement efficiency and pursuit ability.</div></div>
-      <div class="trait"><div class="trait-head"><span>Camouflage</span><em id="camVal">+32%</em></div><div class="bars" data-bars="3"><i class="bar on"></i><i class="bar on"></i><i class="bar on"></i><i class="bar"></i><i class="bar"></i></div><div class="trait-desc">Reduces predator detection range.</div></div>
-      <div class="trait"><div class="trait-head"><span>Fertility</span><em id="fertVal">+11%</em></div><div class="bars" data-bars="3"><i class="bar on"></i><i class="bar on"></i><i class="bar on"></i><i class="bar"></i><i class="bar"></i></div><div class="trait-desc">Chance of reproduction per cycle.</div></div>
-      <div class="trait"><div class="trait-head"><span>Hardiness</span><em id="hardVal">+24%</em></div><div class="bars" data-bars="4"><i class="bar on"></i><i class="bar on"></i><i class="bar on"></i><i class="bar on"></i><i class="bar"></i></div><div class="trait-desc">Survival in extreme conditions.</div></div>
-    </aside>
-    <section id="world">
-      <canvas id="canvas"></canvas>
-      <div class="weather"><div class="pill" id="weather">☀ Mild climate</div><div class="pill">Food: <span id="foodCount">High</span></div></div>
-      <div class="toast" id="toast">A new trait has emerged</div>
-    </section>
-    <aside class="right">
-      <div class="panel-title">Field studies</div>
-      <div class="species-list" id="speciesList"></div>
-      <button class="action" id="pauseBtn">Pause simulation</button>
-      <div class="controls"><button id="speedBtn">1× speed</button><button id="mutateBtn">+ Mutation</button></div>
-    </aside>
-  </main>
-  <footer><span id="clock">Cycle 847 / 1000</span><div class="timeline"><i id="timeline"></i></div><span>Temperate biome</span></footer>
-</div>
-<script>
-const canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
-let W=0,H=0,paused=false,speed=1,generation=12,population=284,cycle=847,selected=0,mutation=0;
-const species=[
- {name:'Mossback', desc:'Herbivore', color:'#5f9c72', accent:'#b9ca79', count:112, icon:'◉'},
- {name:'Longtail', desc:'Grazer', color:'#e2a45d', accent:'#f3cf8a', count:86, icon:'◆'},
- {name:'Glider', desc:'Pollinator', color:'#7895ad', accent:'#bed0d6', count:53, icon:'✦'},
- {name:'Burrower', desc:'Omnivore', color:'#9d8b69', accent:'#d5c5a1', count:33, icon:'●'}
-];
-let creatures=[], plants=[];
-function resize(){ const r=canvas.getBoundingClientRect(); canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height;if(!creatures.length)seed(); }
-function seed(){ creatures=[]; for(let i=0;i<150;i++){let s=Math.floor(Math.random()*species.length);creatures.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,s,size:2+Math.random()*3,phase:Math.random()*6.28});} plants=[];for(let i=0;i<90;i++)plants.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*4}); }
-function draw(){ ctx.clearRect(0,0,W,H);ctx.fillStyle='#edf0e2';ctx.fillRect(0,0,W,H);
- // soft topographic patches
- ctx.globalAlpha=.38;for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse((i*173+70)%W,(i*89+35)%H,130,55,(i*.8),0,Math.PI*2);ctx.fillStyle=i%2?'#dce6cc':'#d8dfc8';ctx.fill();}ctx.globalAlpha=1;
- plants.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='#aabd78';ctx.fill();ctx.beginPath();ctx.moveTo(p.x,p.y-p.r);ctx.lineTo(p.x,p.y+p.r);ctx.strokeStyle='#7f9c61';ctx.lineWidth=.7;ctx.stroke();});
- creatures.forEach(c=>{let sp=species[c.s];ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.atan2(c.vy,c.vx)+Math.PI/2);ctx.fillStyle=sp.color;ctx.beginPath();ctx.ellipse(0,0,c.size*.75,c.size*1.35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=sp.accent;ctx.beginPath();ctx.arc(0,-c.size*.6,c.size*.42,0,Math.PI*2);ctx.fill();ctx.restore();});
-}
-function update(){ if(paused)return; creatures.forEach((c,i)=>{ c.phase+=.02*c.size; c.vx+=Math.sin(c.phase*.7)*.006;c.vy+=Math.cos(c.phase*.9)*.006;let max=.55+c.size*.08;c.vx=Math.max(-max,Math.min(max,c.vx));c.vy=Math.max(-max,Math.min(max,c.vy));c.x+=c.vx*speed;c.y+=c.vy*speed;if(c.x<8||c.x>W-8)c.vx*=-1;if(c.y<8||c.y>H-8)c.vy*=-1; });
- cycle+=.08*speed;if(cycle>=1000){cycle=0;generation++;document.getElementById('generation').textContent=generation;mutate();}
- population=creatures.length*2+32;document.getElementById('population').textContent=population;document.getElementById('clock').textContent='Cycle '+Math.floor(cycle)+' / 1000';document.getElementById('timeline').style.width=(cycle/10)+'%';}
-function loop(){update();draw();requestAnimationFrame(loop)}
-function renderSpecies(){let el=document.getElementById('speciesList');el.innerHTML=species.map((s,i)=>`<div class="species ${i===selected?'selected':''}" data-i="${i}"><div class="avatar" style="color:${s.color}">${s.icon}</div><div><b>${s.name}</b><small>${s.desc}</small></div><div class="count">${s.count}</div></div>`).join('');el.querySelectorAll('.species').forEach(e=>e.onclick=()=>{selected=+e.dataset.i;renderSpecies();toast(`Tracking ${species[selected].name}`)});}
-function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800)}
-function mutate(){ mutation++;species.forEach(s=>s.count+=Math.floor(Math.random()*5-2));species[Math.floor(Math.random()*species.length)].count+=3;renderSpecies();toast('A beneficial mutation appeared');let vals=['speedVal','camVal','fertVal','hardVal'];vals.forEach(id=>{let el=document.getElementById(id);let n=parseInt(el.textContent)+1;if(n>42)n=9;el.textContent='+'+n+'%';});let bars=[...document.querySelectorAll('.bars')];bars.forEach(b=>{let arr=[...b.children];arr.forEach((x,i)=>x.classList.toggle('on',i<2+Math.floor(Math.random()*4)));}); }
-document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume simulation':'Pause simulation';e.target.classList.toggle('pause',paused);};
-document.getElementById('speedBtn').onclick=e=>{speed=speed===1?2:speed===2?4:1;e.target.textContent=speed+'× speed';};
-document.getElementById('mutateBtn').onclick=mutate;
-document.getElementById('soundBtn').onclick=e=>e.textContent=e.textContent==='♪'?'♫':'♪';
-canvas.onclick=e=>{let r=canvas.getBoundingClientRect();for(let i=0;i<8;i++){let s=selected;creatures.push({x:e.clientX-r.left+(Math.random()*16-8),y:e.clientY-r.top+(Math.random()*16-8),vx:Math.random()-.5,vy:Math.random()-.5,s,size:3+Math.random()*3,phase:Math.random()*6.28})}toast('New organisms introduced');};
-window.addEventListener('resize',resize);resize();renderSpecies();loop();
-</script>
+  </div>
+
+  <script src="world-data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
